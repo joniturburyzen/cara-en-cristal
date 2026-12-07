@@ -1,6 +1,6 @@
 // Service worker: guarda la app, el motor de MediaPipe y los modelos para que funcione sin conexión.
 // Al cambiar cualquier archivo, sube la versión de CACHE.
-const CACHE = 'cara-en-cristal-v1';
+const CACHE = 'cara-en-cristal-v2';
 const APP_FILES = [
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const APP_FILES = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  "./vendor/mediapipe/vision_bundle.mjs",
+  "./vendor/mediapipe/vision_bundle.js",
   "./vendor/mediapipe/wasm/vision_wasm_internal.js",
   "./vendor/mediapipe/wasm/vision_wasm_internal.wasm",
   "./models/selfie_multiclass_256x256.tflite",

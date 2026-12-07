@@ -1,4 +1,4 @@
-import { FilesetResolver, ImageSegmenter, FaceLandmarker } from '../../vendor/mediapipe/vision_bundle.mjs';
+import { FilesetResolver, ImageSegmenter, FaceLandmarker } from '../../vendor/mediapipe/vision_bundle.js';
 import { assembleMask } from '../core/mask.js';
 import { resizeBilinear } from '../core/grid.js';
 

@@ -31,7 +31,7 @@ test('sw.js: cada ruta de APP_FILES existe en disco (los modelos los descarga sc
 test('sw.js precachea los modelos, el wasm y todos los módulos de src/', () => {
   const files = appFiles();
   for (const f of ['./models/selfie_multiclass_256x256.tflite', './models/face_landmarker.task',
-    './vendor/mediapipe/wasm/vision_wasm_internal.wasm', './vendor/mediapipe/vision_bundle.mjs']) assert.ok(files.includes(f), f);
+    './vendor/mediapipe/wasm/vision_wasm_internal.wasm', './vendor/mediapipe/vision_bundle.js']) assert.ok(files.includes(f), f);
   for (const dir of ['src/core', 'src/web']) {
     for (const f of fs.readdirSync(new URL('../' + dir, import.meta.url))) assert.ok(files.includes(`./${dir}/${f}`), f);
   }
