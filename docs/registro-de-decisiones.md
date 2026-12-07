@@ -17,3 +17,4 @@
 - Final: minor (deferred): las pestañas Cristal/Braille no se mueven con flechas del teclado
 - Final: Ruling: en la app instalada en iPhone, si Safari no deja compartir un .svg, la descarga de blobs en modo standalone puede comportarse raro — no verificable aquí; está en el checklist del README — coste: el usuario tendría que usar "Guardar como imagen"
 - Final: fixed el .txt (y el resto de archivos del braille) quedaba escondido tras la pestaña Braille con un nombre ambiguo — test 'los cuatro archivos se ofrecen siempre' RED→GREEN, suite 72/72
+- Final: fixed abrir index.html con doble clic (file://) dejaba la app muda — check_msgs.py RED→GREEN; ahora avisa y hay lanzadores abrir-en-pc.bat / .command. También: sin modelos el error ahora lo dice claramente en vez de 'No he podido procesar esta foto'.

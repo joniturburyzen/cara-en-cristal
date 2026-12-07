@@ -17,7 +17,8 @@ Qué genera:
 1. Descarga los modelos de MediaPipe (solo una vez, necesitas internet):
 
    ```sh
-   sh scripts/fetch-models.sh
+   sh scripts/fetch-models.sh        # Mac/Linux
+   scripts\fetch-models.bat          # Windows
    ```
 
    Esto crea `models/selfie_multiclass_256x256.tflite` y `models/face_landmarker.task`. Súbelos al
@@ -33,6 +34,17 @@ La primera vez descarga unos 35 MB (el motor de MediaPipe y los modelos). Despu�
 conexión.
 
 ## Probarlo en el ordenador
+
+**No abras `index.html` con doble clic**: el navegador bloquea las apps abiertas como archivo y no
+haría nada. Usa el lanzador, que descarga los modelos si faltan, arranca un servidor local y abre
+`http://localhost:8080`:
+
+- Windows: doble clic en `abrir-en-pc.bat`.
+- Mac: doble clic en `abrir-en-pc.command`. Si macOS lo bloquea: clic derecho → Abrir.
+
+Necesita Python o Node.js instalado. Para cerrarlo, cierra la ventana negra.
+
+Para desarrollo:
 
 ```sh
 npm install        # solo para los tests y para actualizar vendor/

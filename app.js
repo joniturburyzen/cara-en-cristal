@@ -7,6 +7,8 @@ import { shareOrDownload } from './src/web/share.js';
 
 const NO_FACE = 'No encuentro una cara, prueba con una selfie de frente y con buena luz';
 const FAILED = 'No he podido procesar esta foto. Prueba con otra.';
+const NO_MODELS = 'No he podido cargar los modelos de la app. Si la estás publicando tú, descarga los modelos con scripts/fetch-models.sh y súbelos a la carpeta models. Si no, revisa tu conexión y vuelve a intentarlo.';
+class ModelsError extends Error {}
 
 const $ = s => document.querySelector(s);
 const viewCristal = $('#view-cristal'), viewBraille = $('#view-braille'), status = $('#status');
@@ -14,6 +16,8 @@ let result = null;
 
 const setState = s => { document.body.dataset.state = s; };
 const say = t => { status.textContent = t; };
+
+if (document.body.dataset.state === 'blocked') throw new Error('abierta como archivo'); // ver index.html
 
 // Portada: el cristal vacío, con las proporciones de un busto, esperando una cara.
 const EMPTY = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(7), extent: { w: 300, h: 420 }, title: 'Cristal vacío' });
@@ -26,8 +30,11 @@ async function process(file) {
   showTab('cristal');
   try {
     say('Preparando el láser (solo la primera vez)…');
-    const mp = await import('./src/web/mediapipe.js');
-    await mp.loadModels('./');
+    let mp;
+    try {
+      mp = await import('./src/web/mediapipe.js');
+      await mp.loadModels('./');
+    } catch (e) { console.error(e); throw new ModelsError(); }
     say('Buscando tu cara…');
     const photo = await loadPhoto(file);
     const landmarks = mp.faceLandmarks(photo.canvas);
@@ -44,7 +51,7 @@ async function process(file) {
     setState('result');
   } catch (e) {
     console.error(e);
-    $('#error-text').textContent = e instanceof NoFaceError ? NO_FACE : FAILED;
+    $('#error-text').textContent = e instanceof NoFaceError ? NO_FACE : e instanceof ModelsError ? NO_MODELS : FAILED;
     result = null;
     showEmpty();
     setState('error');

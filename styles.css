@@ -51,7 +51,8 @@ body[data-state="working"] .view { animation: respira 2.4s ease-in-out infinite;
 body[data-state="idle"] .panel-idle,
 body[data-state="working"] .panel-idle,
 body[data-state="result"] .panel-result,
-body[data-state="error"] .panel-error { display: block; }
+body[data-state="error"] .panel-error,
+body[data-state="blocked"] .panel-blocked { display: block; }
 body[data-state="working"] .panel-idle { visibility: hidden; }
 
 h1 { font-weight: 500; font-size: 30px; line-height: 1.1; letter-spacing: -.01em; margin: 4px 0 6px; }

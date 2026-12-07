@@ -68,3 +68,11 @@ test('los cuatro archivos se ofrecen siempre, cada botón dice qué archivo da',
   }
   assert.ok(!/class="actions"[^>]*hidden/.test(html), 'ningún grupo de botones oculto');
 });
+
+test('abierta como archivo (file://) la página avisa en vez de quedarse muda', () => {
+  const html = read('index.html');
+  assert.ok(html.includes("location.protocol === 'file:'"));
+  assert.ok(html.includes('abriendo el archivo'));
+  assert.ok(fs.existsSync(new URL('../abrir-en-pc.bat', import.meta.url)));
+  assert.ok(fs.existsSync(new URL('../abrir-en-pc.command', import.meta.url)));
+});

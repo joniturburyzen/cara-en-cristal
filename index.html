@@ -69,8 +69,18 @@
     <button class="btn primary" id="retry">Probar con otra foto</button>
   </section>
 
+  <section class="panel panel-blocked">
+    <h1>Cara en cristal</h1>
+    <p id="blocked-text" class="error">Así no puede arrancar: el navegador no deja que la app funcione abriendo el archivo <b>index.html</b> directamente.<br><br>
+    Ábrela desde su dirección web (GitHub Pages) o, en el ordenador, con <b>abrir-en-pc</b> (ver README).</p>
+  </section>
+
   <p class="privacy">Privacidad: todo se hace en tu móvil y tu foto no se sube a ningún sitio.</p>
 </main>
+<script>
+  // Abierta como archivo (file://) el navegador bloquea los módulos y la app no puede arrancar: avisar.
+  if (location.protocol === 'file:') document.body.dataset.state = 'blocked';
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
