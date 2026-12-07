@@ -16,3 +16,4 @@
 - Final: fixed un botón de compartir fallaba en silencio (p. ej. PNG si Safari bloquea el canvas) — e2e_fail.py RED→GREEN, suite 71/71
 - Final: minor (deferred): las pestañas Cristal/Braille no se mueven con flechas del teclado
 - Final: Ruling: en la app instalada en iPhone, si Safari no deja compartir un .svg, la descarga de blobs en modo standalone puede comportarse raro — no verificable aquí; está en el checklist del README — coste: el usuario tendría que usar "Guardar como imagen"
+- Final: fixed el .txt (y el resto de archivos del braille) quedaba escondido tras la pestaña Braille con un nombre ambiguo — test 'los cuatro archivos se ofrecen siempre' RED→GREEN, suite 72/72
