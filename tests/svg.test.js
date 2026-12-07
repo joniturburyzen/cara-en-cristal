@@ -59,3 +59,16 @@ test('tamaño ≤ 150 KB con 20000 puntos', () => {
   const svg = crystalSvg(cloud(20000), { rng: mulberry32(2), reliefPx: 80 });
   assert.ok(svg.length <= 150 * 1024, `${svg.length}`);
 });
+
+test('crystalSvg sin puntos dibuja el cristal vacío (portada de la app)', () => {
+  const svg = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(1) });
+  assert.ok(balanced(svg));
+  assert.equal((svg.match(/data-capa="/g) || []).length, 6);
+});
+
+test('crystalSvg con extent y sin puntos encuadra igual que una nube con esa extensión', () => {
+  const vb = s => s.match(/viewBox="([^"]+)"/)[1];
+  const cloud2 = crystalSvg({ xs: [0, 300], ys: [0, 420], zs: [0, 0] }, { rng: mulberry32(1) });
+  const empty = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(1), extent: { w: 300, h: 420 } });
+  assert.equal(vb(empty), vb(cloud2));
+});

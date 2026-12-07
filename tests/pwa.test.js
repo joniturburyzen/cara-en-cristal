@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+
+function appFiles() {
+  const m = read('sw.js').match(/const APP_FILES = (\[[\s\S]*?\]);/);
+  assert.ok(m, 'sw.js debe declarar const APP_FILES = [...]');
+  return JSON.parse(m[1]);
+}
+
+test('manifest: display standalone, start_url ./, iconos 192 y 512 existen', () => {
+  const m = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(m.display, 'standalone');
+  assert.equal(m.start_url, './');
+  for (const size of ['192x192', '512x512']) {
+    const icon = m.icons.find(i => i.sizes === size);
+    assert.ok(icon, size);
+    assert.ok(fs.existsSync(new URL('../' + icon.src, import.meta.url)), icon.src);
+  }
+});
+
+test('sw.js: cada ruta de APP_FILES existe en disco (los modelos los descarga scripts/fetch-models.sh)', () => {
+  for (const f of appFiles()) {
+    if (f === './' || f.startsWith('./models/')) continue;
+    assert.ok(fs.existsSync(new URL('../' + f, import.meta.url)), f);
+  }
+});
+
+test('sw.js precachea los modelos, el wasm y todos los módulos de src/', () => {
+  const files = appFiles();
+  for (const f of ['./models/selfie_multiclass_256x256.tflite', './models/face_landmarker.task',
+    './vendor/mediapipe/wasm/vision_wasm_internal.wasm', './vendor/mediapipe/vision_bundle.mjs']) assert.ok(files.includes(f), f);
+  for (const dir of ['src/core', 'src/web']) {
+    for (const f of fs.readdirSync(new URL('../' + dir, import.meta.url))) assert.ok(files.includes(`./${dir}/${f}`), f);
+  }
+});
+
+test('index.html contiene el texto exacto de privacidad y el apple-touch-icon', () => {
+  const html = read('index.html');
+  assert.ok(html.includes('Tu foto no sale de tu móvil'));
+  assert.ok(html.includes('rel="apple-touch-icon"'));
+  assert.ok(html.includes('rel="manifest"'));
+});
+
+test('app.js usa el texto exacto de NoFaceError', () => {
+  assert.ok(read('app.js').includes('No encuentro una cara, prueba con una selfie de frente y con buena luz'));
+});
+
+test('app.js usa los nombres de archivo de la spec', () => {
+  const js = read('app.js');
+  for (const f of ['cara-cristal.svg', 'cara-cristal.png', 'cara-braille.txt', 'cara-braille.svg']) assert.ok(js.includes(f), f);
+});

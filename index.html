@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cara en cristal</title>
+<meta name="description" content="Tu cara en puntos dentro de un cristal, hecha en tu móvil.">
+<meta name="theme-color" content="#05070a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cristal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="idle">
+<main>
+  <figure class="stage" aria-live="polite">
+    <div class="view" id="view-cristal"></div>
+    <div class="view" id="view-braille" hidden></div>
+    <figcaption id="status" class="status"></figcaption>
+  </figure>
+
+  <section class="panel panel-idle">
+    <h1>Cara en cristal</h1>
+    <p class="lead">Hazte una selfie de frente y tu cara quedará grabada en puntos dentro del cristal.</p>
+    <label class="btn primary">
+      Hacer selfie
+      <input id="in-camera" type="file" accept="image/*" capture="user">
+    </label>
+    <label class="link">
+      o elegir una foto
+      <input id="in-library" type="file" accept="image/*">
+    </label>
+  </section>
+
+  <section class="panel panel-result">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-cristal" aria-selected="true" aria-controls="view-cristal">Cristal</button>
+      <button role="tab" id="tab-braille" aria-selected="false" aria-controls="view-braille">Braille</button>
+    </div>
+    <div class="actions" data-for="cristal">
+      <button class="btn primary" data-file="cara-cristal.svg">Compartir cristal</button>
+      <button class="btn" data-file="cara-cristal.png">Guardar como imagen</button>
+    </div>
+    <div class="actions" data-for="braille" hidden>
+      <button class="btn primary" data-file="cara-braille.txt">Compartir texto</button>
+      <button class="btn" data-file="cara-braille.svg">Compartir dibujo</button>
+    </div>
+    <button class="link" id="again">Hacer otra</button>
+  </section>
+
+  <section class="panel panel-error">
+    <p id="error-text" class="error"></p>
+    <button class="btn primary" id="retry">Probar con otra foto</button>
+  </section>
+
+  <p class="privacy">Tu foto no sale de tu móvil</p>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

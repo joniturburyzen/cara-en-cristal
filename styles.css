@@ -1,0 +1,95 @@
+/* Cara en cristal — noche, vidrio y luz desde abajo. Una sola familia: Avenir Next (de serie en iPhone). */
+:root {
+  --noche: #05070a;
+  --tinta: #18212e;
+  --hielo: #dff3ff;
+  --arista: #9fd8ff;
+  --base: #7cc8ff;
+  --niebla: #8ea3b8;
+  --font: "Avenir Next", "Avenir", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(120% 80% at 50% 38%, var(--tinta), var(--noche) 70%) fixed var(--noche);
+  color: var(--hielo);
+  font: 400 17px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+main {
+  min-height: 100svh;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: max(env(safe-area-inset-top), 12px) 20px max(env(safe-area-inset-bottom), 16px);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+
+.stage { margin: 0; width: 100%; position: relative; }
+.view svg > rect:first-of-type { fill-opacity: 0; } /* el fondo del archivo se funde con el de la página */
+.view svg { display: block; width: 100%; height: auto; max-height: 64svh; margin: 0 auto; }
+.status {
+  position: absolute; left: 0; right: 0; top: 46%;
+  font-size: 15px; letter-spacing: .02em; color: var(--hielo); opacity: 0; transition: opacity .3s;
+}
+body[data-state="working"] .status { opacity: .9; }
+body[data-state="working"] .view { animation: respira 2.4s ease-in-out infinite; }
+@keyframes respira { 50% { opacity: .55; } }
+
+/* El momento: la cara se graba de atrás hacia delante, capa a capa. */
+.view.grabando [data-capa] { opacity: 0; animation: graba .5s ease-out forwards; }
+.view.grabando [data-capa="0"] { animation-delay: .05s; }
+.view.grabando [data-capa="1"] { animation-delay: .2s; }
+.view.grabando [data-capa="2"] { animation-delay: .35s; }
+.view.grabando [data-capa="3"] { animation-delay: .5s; }
+.view.grabando [data-capa="4"] { animation-delay: .65s; }
+.view.grabando [data-capa="5"] { animation-delay: .8s; }
+@keyframes graba { to { opacity: 1; } }
+
+.panel { display: none; width: 100%; padding-top: 8px; }
+body[data-state="idle"] .panel-idle,
+body[data-state="working"] .panel-idle,
+body[data-state="result"] .panel-result,
+body[data-state="error"] .panel-error { display: block; }
+body[data-state="working"] .panel-idle { visibility: hidden; }
+
+h1 { font-weight: 500; font-size: 30px; line-height: 1.1; letter-spacing: -.01em; margin: 4px 0 6px; }
+.lead { color: var(--niebla); margin: 0 auto 22px; max-width: 26ch; }
+
+.btn {
+  position: relative; display: block; width: 100%; max-width: 20rem; margin: 0 auto 10px;
+  padding: 15px 18px; border-radius: 14px; border: 1px solid rgba(159, 216, 255, .45);
+  background: rgba(159, 216, 255, .06); color: var(--hielo);
+  font: 500 17px/1.2 var(--font); cursor: pointer;
+}
+.btn.primary {
+  background: linear-gradient(180deg, #eaf7ff, #bfe6ff); color: #07121d; border-color: transparent;
+  box-shadow: 0 10px 34px -10px rgba(124, 200, 255, .65);
+}
+.btn:active { transform: translateY(1px); }
+.link {
+  position: relative; display: inline-block; margin-top: 6px; padding: 8px 10px;
+  background: none; border: 0; color: var(--arista); font: 400 16px var(--font); cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(159, 216, 255, .4); text-underline-offset: 4px;
+}
+input[type="file"] { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--base); outline-offset: 3px; }
+label.btn:focus-within, label.link:focus-within { outline: 2px solid var(--base); outline-offset: 3px; }
+
+.tabs {
+  display: inline-flex; gap: 2px; padding: 3px; margin: 0 auto 16px;
+  border-radius: 12px; background: rgba(159, 216, 255, .08); border: 1px solid rgba(159, 216, 255, .2);
+}
+.tabs button {
+  border: 0; border-radius: 9px; padding: 8px 20px; background: none; color: var(--niebla);
+  font: 500 15px var(--font); cursor: pointer;
+}
+.tabs button[aria-selected="true"] { background: rgba(223, 243, 255, .14); color: var(--hielo); }
+
+.error { margin: 8px auto 20px; max-width: 28ch; }
+.privacy { margin: auto 0 0; padding-top: 22px; font-size: 13px; color: var(--niebla); }
+
+@media (prefers-reduced-motion: reduce) {
+  .view, .view.grabando [data-capa] { animation: none !important; opacity: 1 !important; }
+}

@@ -36,7 +36,7 @@ const DEFS =
 export function crystalSvg(pts, {
   width = 720, yawDeg = 0, pitchDeg = 7, camDist = 3.2, fillW = 0.85, fillH = 0.9, minAspect = 0.72,
   depthRatio = 0.4, reliefPx = 0, bins = 6, dot = 1.7, opFar = 0.7, quant = 2, dust = 40, rng = Math.random,
-  title = 'cara en cristal',
+  title = 'cara en cristal', extent = null,
 } = {}) {
   const n = pts.xs.length;
   let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
@@ -44,7 +44,8 @@ export function crystalSvg(pts, {
     xmin = Math.min(xmin, pts.xs[i]); xmax = Math.max(xmax, pts.xs[i]);
     ymin = Math.min(ymin, pts.ys[i]); ymax = Math.max(ymax, pts.ys[i]);
   }
-  if (!n) { xmin = ymin = 0; xmax = ymax = 1; }
+  if (extent) { xmin = ymin = 0; xmax = extent.w; ymax = extent.h; } // encuadre fijo (p. ej. el cristal vacío)
+  else if (!n) { xmin = ymin = 0; xmax = ymax = 1; }
   const cxo = (xmax + xmin) / 2, cyo = (ymax + ymin) / 2;
   let hw = Math.max(1, xmax - xmin) / 2 / fillW;
   const hh = Math.max(1, ymax - ymin) / 2 / fillH;

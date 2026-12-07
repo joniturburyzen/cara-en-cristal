@@ -1,0 +1,87 @@
+import { runPipeline, NoFaceError } from './src/core/pipeline.js';
+import { crystalSvg } from './src/core/svg.js';
+import { mulberry32 } from './src/core/rng.js';
+import { loadPhoto } from './src/web/image.js';
+import { svgToPng } from './src/web/png.js';
+import { shareOrDownload } from './src/web/share.js';
+
+const NO_FACE = 'No encuentro una cara, prueba con una selfie de frente y con buena luz';
+const FAILED = 'No he podido procesar esta foto. Prueba con otra.';
+
+const $ = s => document.querySelector(s);
+const viewCristal = $('#view-cristal'), viewBraille = $('#view-braille'), status = $('#status');
+let result = null;
+
+const setState = s => { document.body.dataset.state = s; };
+const say = t => { status.textContent = t; };
+
+// Portada: el cristal vacío, con las proporciones de un busto, esperando una cara.
+const EMPTY = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(7), extent: { w: 300, h: 420 }, title: 'Cristal vacío' });
+const showEmpty = () => { viewCristal.classList.remove('grabando'); viewCristal.innerHTML = EMPTY; viewBraille.innerHTML = ''; };
+showEmpty();
+
+async function process(file) {
+  if (!file) return;
+  setState('working');
+  showTab('cristal');
+  try {
+    say('Preparando el láser (solo la primera vez)…');
+    const mp = await import('./src/web/mediapipe.js');
+    await mp.loadModels('./');
+    say('Buscando tu cara…');
+    const photo = await loadPhoto(file);
+    const landmarks = mp.faceLandmarks(photo.canvas);
+    const personMask = landmarks ? mp.personMask(photo.canvas, photo.w, photo.h) : null;
+    say('Grabando el cristal…');
+    await new Promise(r => setTimeout(r, 30)); // deja pintar el mensaje antes del cálculo
+    if (!landmarks) throw new NoFaceError();
+    result = runPipeline({ rgba: photo.rgba, w: photo.w, h: photo.h, personMask, landmarks });
+    viewCristal.innerHTML = result.crystalSvg;
+    viewBraille.innerHTML = result.brailleSvg;
+    viewCristal.classList.remove('grabando');
+    void viewCristal.offsetWidth;
+    viewCristal.classList.add('grabando');
+    setState('result');
+  } catch (e) {
+    console.error(e);
+    $('#error-text').textContent = e instanceof NoFaceError ? NO_FACE : FAILED;
+    result = null;
+    showEmpty();
+    setState('error');
+  } finally {
+    say('');
+    $('#in-camera').value = ''; $('#in-library').value = '';
+  }
+}
+
+function showTab(name) {
+  for (const t of ['cristal', 'braille']) {
+    const on = t === name;
+    $(`#tab-${t}`).setAttribute('aria-selected', String(on));
+    $(`#view-${t}`).hidden = !on;
+    document.querySelector(`.actions[data-for="${t}"]`).hidden = !on;
+  }
+}
+
+async function fileBlob(name) {
+  if (name === 'cara-cristal.svg') return new Blob([result.crystalSvg], { type: 'image/svg+xml' });
+  if (name === 'cara-cristal.png') return svgToPng(result.crystalSvg, 2);
+  if (name === 'cara-braille.txt') return new Blob([result.brailleTxt + '\n'], { type: 'text/plain;charset=utf-8' });
+  if (name === 'cara-braille.svg') return new Blob([result.brailleSvg], { type: 'image/svg+xml' });
+}
+
+$('#in-camera').addEventListener('change', e => process(e.target.files[0]));
+$('#in-library').addEventListener('change', e => process(e.target.files[0]));
+$('#tab-cristal').addEventListener('click', () => showTab('cristal'));
+$('#tab-braille').addEventListener('click', () => showTab('braille'));
+for (const b of document.querySelectorAll('[data-file]')) {
+  b.addEventListener('click', async () => {
+    if (!result) return;
+    try { await shareOrDownload(await fileBlob(b.dataset.file), b.dataset.file); } catch (e) { console.error(e); }
+  });
+}
+const restart = () => { result = null; showEmpty(); showTab('cristal'); setState('idle'); };
+$('#again').addEventListener('click', restart);
+$('#retry').addEventListener('click', restart);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
