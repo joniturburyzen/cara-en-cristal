@@ -1,0 +1,10 @@
+{
+  "name": "cara-en-cristal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tu cara en puntos dentro de un cristal, hecha en tu móvil.",
+  "scripts": {
+    "test": "node --test"
+  }
+}
