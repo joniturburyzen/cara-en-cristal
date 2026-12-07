@@ -19,7 +19,7 @@
 - **Nunca se suben fotos reales al repo**: los fixtures de test son sintéticos.
 - La foto se reduce antes de procesarla (lado mayor ≤ 1600 px) y se respeta la orientación EXIF.
 - Textos de la interfaz en español. Textos exactos:
-  - Privacidad: `Tu foto no sale de tu móvil`
+  - Privacidad: `Privacidad: todo se hace en tu móvil y tu foto no se sube a ningún sitio.`
   - Sin cara: `No encuentro una cara, prueba con una selfie de frente y con buena luz`
 - Archivos de salida: `cara-cristal.svg`, `cara-cristal.png`, `cara-braille.txt`, `cara-braille.svg`.
 - Parámetros del prototipo, que son los valores por defecto:

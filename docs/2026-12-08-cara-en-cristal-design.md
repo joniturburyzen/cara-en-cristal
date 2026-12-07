@@ -154,6 +154,6 @@ que solo pueda responder el autor. Lo que salió lo he decidido yo:
 - **Android/Chrome**: no es el objetivo principal, pero no se usa nada exclusivo de iOS, así que
   debería funcionar.
 - **Braille SVG**: fondo oscuro como el del cristal y puntos azul hielo (#dff3ff).
-- **Privacidad**: una línea en la interfaz: "Tu foto no sale de tu móvil".
+- **Privacidad**: una línea en la interfaz: "Privacidad: todo se hace en tu móvil y tu foto no se sube a ningún sitio." (cambiada porque la frase anterior se leía como un error).
 - **Prototipo**: `crystal_face.py` se queda en `prototipo/` como referencia de los parámetros.
 - **Nombre provisional del repositorio**: `cara-en-cristal`.

@@ -39,7 +39,7 @@ test('sw.js precachea los modelos, el wasm y todos los módulos de src/', () => 
 
 test('index.html contiene el texto exacto de privacidad y el apple-touch-icon', () => {
   const html = read('index.html');
-  assert.ok(html.includes('Tu foto no sale de tu móvil'));
+  assert.ok(html.includes('Privacidad: todo se hace en tu móvil y tu foto no se sube a ningún sitio.'));
   assert.ok(html.includes('rel="apple-touch-icon"'));
   assert.ok(html.includes('rel="manifest"'));
 });
