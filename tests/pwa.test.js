@@ -52,3 +52,19 @@ test('app.js usa los nombres de archivo de la spec', () => {
   const js = read('app.js');
   for (const f of ['cara-cristal.svg', 'cara-cristal.png', 'cara-braille.txt', 'cara-braille.svg']) assert.ok(js.includes(f), f);
 });
+
+test('los cuatro archivos se ofrecen siempre, cada botón dice qué archivo da', () => {
+  const html = read('index.html');
+  const labels = {
+    'cara-cristal.svg': 'Cristal (.svg)',
+    'cara-cristal.png': 'Cristal como imagen (.png)',
+    'cara-braille.txt': 'Braille en texto (.txt)',
+    'cara-braille.svg': 'Braille como dibujo (.svg)',
+  };
+  for (const [file, label] of Object.entries(labels)) {
+    const m = html.match(new RegExp(`<button[^>]*data-file="${file.replace('.', '\\.')}"[^>]*>([\\s\\S]*?)</button>`));
+    assert.ok(m, file);
+    assert.ok(m[1].includes(label), `${file}: ${m[1]}`);
+  }
+  assert.ok(!/class="actions"[^>]*hidden/.test(html), 'ningún grupo de botones oculto');
+});

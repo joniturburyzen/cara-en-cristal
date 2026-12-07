@@ -88,6 +88,18 @@ label.btn:focus-within, label.link:focus-within { outline: 2px solid var(--base)
 .tabs button[aria-selected="true"] { background: rgba(223, 243, 255, .14); color: var(--hielo); }
 
 .hint { min-height: 1.2em; margin: 4px auto 0; max-width: 30ch; font-size: 14px; color: var(--arista); }
+h2 { font-weight: 500; font-size: 19px; margin: 6px 0 10px; }
+.files { display: grid; gap: 8px; max-width: 22rem; margin: 0 auto; text-align: left; }
+.file {
+  display: block; width: 100%; padding: 12px 16px; border-radius: 14px; cursor: pointer;
+  border: 1px solid rgba(159, 216, 255, .35); background: rgba(159, 216, 255, .06); color: var(--hielo);
+  font-family: var(--font);
+}
+.file:first-child { background: linear-gradient(180deg, #eaf7ff, #bfe6ff); color: #07121d; border-color: transparent; }
+.file:first-child .file-note { color: #2c4a63; }
+.file:active { transform: translateY(1px); }
+.file-name { display: block; font-size: 17px; font-weight: 500; }
+.file-note { display: block; font-size: 14px; color: var(--niebla); margin-top: 1px; }
 .error { margin: 8px auto 20px; max-width: 28ch; }
 .privacy { margin: auto 0 0; padding-top: 22px; font-size: 13px; color: var(--niebla); }
 

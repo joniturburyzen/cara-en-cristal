@@ -59,7 +59,6 @@ function showTab(name) {
     const on = t === name;
     $(`#tab-${t}`).setAttribute('aria-selected', String(on));
     $(`#view-${t}`).hidden = !on;
-    document.querySelector(`.actions[data-for="${t}"]`).hidden = !on;
   }
 }
 

@@ -37,17 +37,28 @@
   </section>
 
   <section class="panel panel-result">
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" aria-label="Ver en pantalla">
       <button role="tab" id="tab-cristal" aria-selected="true" aria-controls="view-cristal">Cristal</button>
       <button role="tab" id="tab-braille" aria-selected="false" aria-controls="view-braille">Braille</button>
     </div>
-    <div class="actions" data-for="cristal">
-      <button class="btn primary" data-file="cara-cristal.svg">Compartir cristal</button>
-      <button class="btn" data-file="cara-cristal.png">Guardar como imagen</button>
-    </div>
-    <div class="actions" data-for="braille" hidden>
-      <button class="btn primary" data-file="cara-braille.txt">Compartir texto</button>
-      <button class="btn" data-file="cara-braille.svg">Compartir dibujo</button>
+    <h2>Tus archivos</h2>
+    <div class="files">
+      <button class="file" data-file="cara-cristal.svg">
+        <span class="file-name">Cristal (.svg)</span>
+        <span class="file-note">Archivo pequeño, se abre como imagen</span>
+      </button>
+      <button class="file" data-file="cara-cristal.png">
+        <span class="file-name">Cristal como imagen (.png)</span>
+        <span class="file-note">Para guardar en Fotos o subir a redes</span>
+      </button>
+      <button class="file" data-file="cara-braille.txt">
+        <span class="file-name">Braille en texto (.txt)</span>
+        <span class="file-note">Para copiar y pegar en cualquier sitio</span>
+      </button>
+      <button class="file" data-file="cara-braille.svg">
+        <span class="file-name">Braille como dibujo (.svg)</span>
+        <span class="file-note">Se ve igual en cualquier pantalla</span>
+      </button>
     </div>
     <p class="hint" id="action-msg" role="status"></p>
     <button class="link" id="again">Hacer otra</button>
