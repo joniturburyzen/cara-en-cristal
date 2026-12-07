@@ -87,6 +87,7 @@ label.btn:focus-within, label.link:focus-within { outline: 2px solid var(--base)
 }
 .tabs button[aria-selected="true"] { background: rgba(223, 243, 255, .14); color: var(--hielo); }
 
+.hint { min-height: 1.2em; margin: 4px auto 0; max-width: 30ch; font-size: 14px; color: var(--arista); }
 .error { margin: 8px auto 20px; max-width: 28ch; }
 .privacy { margin: auto 0 0; padding-top: 22px; font-size: 13px; color: var(--niebla); }
 

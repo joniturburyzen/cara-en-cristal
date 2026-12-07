@@ -77,10 +77,15 @@ $('#tab-braille').addEventListener('click', () => showTab('braille'));
 for (const b of document.querySelectorAll('[data-file]')) {
   b.addEventListener('click', async () => {
     if (!result) return;
-    try { await shareOrDownload(await fileBlob(b.dataset.file), b.dataset.file); } catch (e) { console.error(e); }
+    const msg = $('#action-msg');
+    msg.textContent = '';
+    try { await shareOrDownload(await fileBlob(b.dataset.file), b.dataset.file); } catch (e) {
+      console.error(e);
+      msg.textContent = `No he podido crear ${b.dataset.file} en este navegador. Prueba con otro botón.`;
+    }
   });
 }
-const restart = () => { result = null; showEmpty(); showTab('cristal'); setState('idle'); };
+const restart = () => { $('#action-msg').textContent = ''; result = null; showEmpty(); showTab('cristal'); setState('idle'); };
 $('#again').addEventListener('click', restart);
 $('#retry').addEventListener('click', restart);
 
