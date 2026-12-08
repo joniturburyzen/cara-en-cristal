@@ -8,7 +8,7 @@ import { atkinson } from './dither.js';
 //   top=0 bot=1 → '.'  (punto abajo)
 //   top=1 bot=0 → "'"  (punto arriba)
 //   top=1 bot=1 → ':'  (dos puntos)
-const DOT_MAP = [' ', '.', "'", ':'];
+const DOT_MAP = [' ', '.', '·', ':'];  // ' ' · . :
 
 export function asciiText(tone, mask, { cols = 60, light = false, aspect = 2.17, unsharp = 2.0, sigma = 8 } = {}) {
   const src = unsharp ? enhance(tone, unsharp, sigma) : tone;
