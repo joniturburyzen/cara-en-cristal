@@ -15,7 +15,7 @@ const $ = s => document.querySelector(s);
 const viewCristal = $('#view-cristal'), viewBraille = $('#view-braille'), status = $('#status');
 let result = null;
 let ancho = 'movil', fondo = 'oscuro', braille = null;
-let anchoAscii = 'movil', fondoAscii = 'oscuro', ascii = null;
+let anchoAscii = 'nota', fondoAscii = 'oscuro', ascii = null;
 
 /** Aspect ratio real (alto/ancho) del char en el bubble de este dispositivo y fuente. */
 /** Caracteres braille que caben en un chat con el móvil en vertical, medidos con la letra de este dispositivo. */
