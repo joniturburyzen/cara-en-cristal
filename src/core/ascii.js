@@ -1,9 +1,9 @@
 import { resizeBox } from './grid.js';
 import { enhance } from './tone.js';
 
-// 7 niveles con formas claramente distintas entre sí.
-// Fondo oscuro: cara brillante → char denso. Fondo claro: sombras → char denso.
-const CHARS = " .:+*#@";
+// 7 niveles, mínimo '.' (no espacio): el interior de la cara siempre muestra algo,
+// aunque el tono sea bajo. El espacio sólo aparece FUERA de la máscara.
+const CHARS = ".:=+*#@";
 
 /**
  * ASCII art de densidad: promediado bilineal al tamaño del grid de caracteres,
@@ -28,7 +28,7 @@ export function asciiText(tone, mask, { cols = 60, light = false, gamma = 1.4, u
     for (let c = 0; c < cols; c++) {
       const i = r * cols + c;
       const avgM = Math.min(1, Math.max(0, mSmall.data[i]));
-      if (avgM < 0.35) {
+      if (avgM < 0.10) {
         trailing++;
       } else {
         if (trailing) { line += ' '.repeat(trailing); trailing = 0; }
