@@ -4,6 +4,7 @@ import { stipple } from './dither.js';
 import { domeFromMask, faceNearFromLandmarks, combineDepth } from './depth.js';
 import { crystalSvg } from './svg.js';
 import { brailleBits, brailleText, brailleSvg } from './braille.js';
+import { asciiText } from './ascii.js';
 import { mulberry32 } from './rng.js';
 
 export class NoFaceError extends Error {
@@ -61,5 +62,6 @@ export function runPipeline({ rgba, w, h, personMask, landmarks }, opts = {}) {
     return { txt: brailleText(bits), svg: brailleSvg(bits, { light: ink }) };
   };
   const def = braille();
-  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille };
+  const ascii = ({ cols = brailleCols, light = false } = {}) => ({ txt: asciiText(tone, mask, { cols, light }) });
+  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii };
 }

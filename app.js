@@ -15,6 +15,7 @@ const $ = s => document.querySelector(s);
 const viewCristal = $('#view-cristal'), viewBraille = $('#view-braille'), status = $('#status');
 let result = null;
 let ancho = 'movil', fondo = 'oscuro', braille = null;
+let anchoAscii = 'movil', fondoAscii = 'oscuro', ascii = null;
 
 /** Caracteres braille que caben en un chat con el móvil en vertical, medidos con la letra de este dispositivo. */
 function mobileCols() {
@@ -29,6 +30,23 @@ function mobileCols() {
   return colsForWidth(chatW - 28, charW, 20, 40);
 }
 const COLS = { nota: 60, grande: 90 };
+
+function updateAscii() {
+  if (!result) return;
+  const cols = anchoAscii === 'movil' ? mobileCols() : COLS[anchoAscii];
+  ascii = result.ascii({ cols, light: fondoAscii === 'claro' });
+  const pre = $('#ascii-text');
+  pre.textContent = ascii.txt;
+  pre.dataset.fondo = fondoAscii;
+  const help = {
+    movil: `${cols} caracteres de ancho, calculado para tu pantalla.`,
+    nota: '40 caracteres de ancho: para notas o el móvil en horizontal.',
+    grande: '80 caracteres de ancho: para el ordenador o una tablet.',
+  }[anchoAscii];
+  $('#ascii-help').textContent = `${help} ${fondoAscii === 'claro' ? 'Para chats con fondo blanco.' : 'Para chats en modo oscuro.'}`;
+  for (const b of document.querySelectorAll('[data-ascii-ancho]')) b.setAttribute('aria-checked', String(b.dataset.asciiAncho === anchoAscii));
+  for (const b of document.querySelectorAll('[data-ascii-fondo]')) b.setAttribute('aria-checked', String(b.dataset.asciiFondo === fondoAscii));
+}
 
 function updateBraille() {
   if (!result) return;
@@ -54,7 +72,7 @@ if (document.body.dataset.state === 'blocked') throw new Error('abierta como arc
 
 // Portada: el cristal vacío, con las proporciones de un busto, esperando una cara.
 const EMPTY = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(7), extent: { w: 300, h: 420 }, title: 'Cristal vacío' });
-const showEmpty = () => { viewCristal.classList.remove('grabando'); viewCristal.innerHTML = EMPTY; $('#braille-text').textContent = ''; braille = null; };
+const showEmpty = () => { viewCristal.classList.remove('grabando'); viewCristal.innerHTML = EMPTY; $('#braille-text').textContent = ''; braille = null; $('#ascii-text').textContent = ''; ascii = null; };
 showEmpty();
 
 async function process(file) {
@@ -78,6 +96,7 @@ async function process(file) {
     result = runPipeline({ rgba: photo.rgba, w: photo.w, h: photo.h, personMask, landmarks });
     viewCristal.innerHTML = result.crystalSvg;
     updateBraille();
+    updateAscii();
     viewCristal.classList.remove('grabando');
     void viewCristal.offsetWidth;
     viewCristal.classList.add('grabando');
@@ -95,18 +114,20 @@ async function process(file) {
 }
 
 function showTab(name) {
-  for (const t of ['cristal', 'braille']) {
+  for (const t of ['cristal', 'braille', 'ascii']) {
     const on = t === name;
     $(`#tab-${t}`).setAttribute('aria-selected', String(on));
     $(`#view-${t}`).hidden = !on;
   }
   $('#braille-opts').hidden = name !== 'braille';
+  $('#ascii-opts').hidden = name !== 'ascii';
 }
 
 async function fileBlob(name) {
   if (name === 'cara-cristal.svg') return new Blob([result.crystalSvg], { type: 'image/svg+xml' });
   if (name === 'cara-cristal.png') return svgToPng(result.crystalSvg, 2);
   if (name === 'cara-braille.txt') return new Blob([braille.txt + '\n'], { type: 'text/plain;charset=utf-8' });
+  if (name === 'cara-ascii.txt') return new Blob([ascii.txt + '\n'], { type: 'text/plain;charset=utf-8' });
   if (name === 'cara-braille.svg') return new Blob([braille.svg], { type: 'image/svg+xml' });
 }
 
@@ -114,6 +135,7 @@ $('#in-camera').addEventListener('change', e => process(e.target.files[0]));
 $('#in-library').addEventListener('change', e => process(e.target.files[0]));
 $('#tab-cristal').addEventListener('click', () => showTab('cristal'));
 $('#tab-braille').addEventListener('click', () => showTab('braille'));
+$('#tab-ascii').addEventListener('click', () => showTab('ascii'));
 for (const b of document.querySelectorAll('[data-file]')) {
   b.addEventListener('click', async () => {
     if (!result) return;
@@ -136,6 +158,13 @@ async function copyText(text) {
     return ok;
   }
 }
+$('#copy-ascii').addEventListener('click', async () => {
+  if (!ascii) return;
+  const ok = await copyText(ascii.txt);
+  $('#action-msg').textContent = ok
+    ? 'Copiado. Pégalo en el chat tal cual.'
+    : 'No he podido copiar. Usa "ASCII en texto (.txt)" y cópialo desde el archivo.';
+});
 $('#copy-braille').addEventListener('click', async () => {
   if (!braille) return;
   const ok = await copyText(braille.txt);
@@ -145,6 +174,8 @@ $('#copy-braille').addEventListener('click', async () => {
 });
 for (const b of document.querySelectorAll('[data-ancho]')) b.addEventListener('click', () => { ancho = b.dataset.ancho; updateBraille(); });
 for (const b of document.querySelectorAll('[data-fondo]')) b.addEventListener('click', () => { fondo = b.dataset.fondo; updateBraille(); });
+for (const b of document.querySelectorAll('[data-ascii-ancho]')) b.addEventListener('click', () => { anchoAscii = b.dataset.asciiAncho; updateAscii(); });
+for (const b of document.querySelectorAll('[data-ascii-fondo]')) b.addEventListener('click', () => { fondoAscii = b.dataset.asciiFondo; updateAscii(); });
 
 const restart = () => { $('#action-msg').textContent = ''; result = null; showEmpty(); showTab('cristal'); setState('idle'); };
 $('#again').addEventListener('click', restart);
