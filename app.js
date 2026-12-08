@@ -18,22 +18,6 @@ let ancho = 'movil', fondo = 'oscuro', braille = null;
 let anchoAscii = 'movil', fondoAscii = 'oscuro', ascii = null;
 
 /** Aspect ratio real (alto/ancho) del char en el bubble de este dispositivo y fuente. */
-function mobileColsAscii() {
-  const probe = document.createElement('span');
-  probe.className = 'bubble';
-  probe.style.cssText = 'position:absolute;visibility:hidden;padding:0;white-space:pre';
-  probe.textContent = '\u2588'.repeat(20) + '\n' + '\u2588'.repeat(20);
-  document.body.appendChild(probe);
-  const r = probe.getBoundingClientRect();
-  probe.remove();
-  const charW = r.width / 20 || 10;
-  const charH = r.height / 2 || 20;
-  const aspect = charH / charW || 2.0;
-  const chatW = Math.min(screen.width, screen.height) * 0.65;
-  const cols = colsForWidth(chatW - 28, charW, 20, 120);
-  return { cols, aspect };
-}
-
 /** Caracteres braille que caben en un chat con el móvil en vertical, medidos con la letra de este dispositivo. */
 function mobileCols() {
   const probe = document.createElement('span');
@@ -50,9 +34,8 @@ const COLS = { nota: 60, grande: 90 };
 
 function updateAscii() {
   if (!result) return;
-  let cols, aspect;
-  if (anchoAscii === 'movil') { ({ cols, aspect } = mobileColsAscii()); } else { cols = COLS[anchoAscii]; aspect = 2.0; }
-  ascii = result.ascii({ cols, light: fondoAscii === 'claro', aspect });
+  const cols = anchoAscii === 'movil' ? mobileCols() : COLS[anchoAscii];
+  ascii = result.ascii({ cols, light: fondoAscii === 'claro' });
   const pre = $('#ascii-text');
   pre.textContent = ascii.txt;
   pre.dataset.fondo = fondoAscii;
