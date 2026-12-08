@@ -101,6 +101,21 @@ h2 { font-weight: 500; font-size: 19px; margin: 6px 0 10px; }
 .file:active { transform: translateY(1px); }
 .file-name { display: block; font-size: 17px; font-weight: 500; }
 .file-note { display: block; font-size: 14px; color: var(--niebla); margin-top: 1px; }
+.chat { display: flex; justify-content: center; padding: 8px 0; max-height: 64svh; overflow: auto; }
+.bubble {
+  margin: 0; padding: 8px 10px; border-radius: 14px; text-align: left;
+  font: 400 17px/1.25 -apple-system, system-ui, "Segoe UI", sans-serif;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: #1f2c34; color: #e9edef;
+}
+.bubble[data-fondo="claro"] { background: #ffffff; color: #111b21; }
+.braille-opts { max-width: 22rem; margin: 0 auto 14px; text-align: left; }
+.opt { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.opt-label { width: 3.6em; color: var(--niebla); font-size: 15px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: rgba(159, 216, 255, .08); border: 1px solid rgba(159, 216, 255, .2); }
+.seg button { border: 0; border-radius: 8px; padding: 7px 12px; background: none; color: var(--niebla); font: 500 14px var(--font); cursor: pointer; }
+.seg button[aria-checked="true"] { background: rgba(223, 243, 255, .16); color: var(--hielo); }
+.opt-help { margin: 2px 0 0; font-size: 14px; color: var(--niebla); }
 .error { margin: 8px auto 20px; max-width: 28ch; }
 .privacy { margin: auto 0 0; padding-top: 22px; font-size: 13px; color: var(--niebla); }
 

@@ -76,3 +76,11 @@ test('abierta como archivo (file://) la página avisa en vez de quedarse muda', 
   assert.ok(fs.existsSync(new URL('../abrir-en-pc.bat', import.meta.url)));
   assert.ok(fs.existsSync(new URL('../abrir-en-pc.command', import.meta.url)));
 });
+
+test('braille: botón Copiar y ajustes de ancho (Móvil, Nota, Pantalla grande) y fondo (Oscuro, Claro)', () => {
+  const html = read('index.html');
+  assert.ok(/<button[^>]*id="copy-braille"[^>]*>[\s\S]*?Copiar braille/.test(html));
+  for (const v of ['movil', 'nota', 'grande']) assert.ok(html.includes(`data-ancho="${v}"`), v);
+  for (const v of ['oscuro', 'claro']) assert.ok(html.includes(`data-fondo="${v}"`), v);
+  for (const t of ['Móvil', 'Nota', 'Pantalla grande', 'Oscuro', 'Claro']) assert.ok(html.includes(`>${t}<`), t);
+});

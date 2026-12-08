@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeGrid } from '../src/core/grid.js';
-import { brailleBits, brailleText, brailleSvg } from '../src/core/braille.js';
+import { brailleBits, brailleText, brailleSvg, colsForWidth } from '../src/core/braille.js';
 
 const bitsOf = (cols, rows, on) => ({ bits: Uint8Array.from(on), pw: cols * 2, ph: rows * 4, rows, cols });
 
@@ -40,4 +40,45 @@ test('brailleSvg tiene tantos subtrayectos h0 como bits encendidos', () => {
   const svg = brailleSvg(bitsOf(1, 1, on));
   assert.equal((svg.match(/h0/g) || []).length, 4);
   assert.ok(svg.includes('#dff3ff'));
+});
+
+function faceTone() {
+  const tone = makeGrid(300, 420, 0.8), mask = makeGrid(300, 420);
+  for (let y = 0; y < 420; y++) for (let x = 0; x < 300; x++) mask.data[y * 300 + x] = ((x - 150) / 140) ** 2 + ((y - 210) / 200) ** 2 < 1 ? 1 : 0;
+  return { tone, mask };
+}
+const ones = b => b.bits.reduce((s, v) => s + v, 0);
+
+test('modo claro (ink): una cara clara da muchos menos puntos que en modo oscuro', () => {
+  const { tone, mask } = faceTone();
+  assert.ok(ones(brailleBits(tone, mask, { ink: true })) < ones(brailleBits(tone, mask, {})) / 2);
+});
+
+test('modo claro: fuera de la máscara sigue sin puntos', () => {
+  const { tone, mask } = faceTone();
+  const b = brailleBits(tone, mask, { ink: true, cols: 30 });
+  assert.equal(b.bits[0], 0);
+});
+
+test('brailleSvg claro: fondo claro y puntos oscuros', () => {
+  const svg = brailleSvg(bitsOf(1, 1, [1, 1, 1, 1, 1, 1, 1, 1]), { light: true });
+  assert.ok(svg.includes('#0d1620'));
+  assert.ok(!svg.includes('#dff3ff'));
+});
+
+test('colsForWidth: cuántos caracteres caben, entre 20 y 40', () => {
+  assert.equal(colsForWidth(300, 10), 30);
+  assert.equal(colsForWidth(1000, 10), 40);
+  assert.equal(colsForWidth(100, 10), 20);
+});
+
+test('modo claro: la silueta se dibuja aunque la cara sea muy clara', () => {
+  const tone = makeGrid(300, 420, 1), mask = makeGrid(300, 420);
+  for (let y = 0; y < 420; y++) for (let x = 0; x < 300; x++) mask.data[y * 300 + x] = ((x - 150) / 140) ** 2 + ((y - 210) / 200) ** 2 < 1 ? 1 : 0;
+  const b = brailleBits(tone, mask, { ink: true, cols: 30 });
+  // fila central de puntos: debe haber puntos cerca de los dos bordes de la silueta
+  const y = Math.floor(b.ph / 2), row = Array.from({ length: b.pw }, (_, x) => b.bits[y * b.pw + x]);
+  const first = row.indexOf(1), last = row.lastIndexOf(1);
+  assert.ok(first >= 0 && first < b.pw * 0.15, `primero=${first}`);
+  assert.ok(last > b.pw * 0.85, `último=${last}`);
 });

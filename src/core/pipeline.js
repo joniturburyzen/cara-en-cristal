@@ -55,6 +55,11 @@ export function runPipeline({ rgba, w, h, personMask, landmarks }, opts = {}) {
     if (svg.length <= MAX_SVG) break;
     sp *= 1.15; // demasiados puntos: menos densidad antes que un archivo grande
   }
-  const bits = brailleBits(tone, mask, { cols: brailleCols });
-  return { crystalSvg: svg, brailleTxt: brailleText(bits), brailleSvg: brailleSvg(bits) };
+  // El braille se puede regenerar con otro ancho o fondo sin repetir el resto del cálculo.
+  const braille = ({ cols = brailleCols, ink = false } = {}) => {
+    const bits = brailleBits(tone, mask, { cols, ink });
+    return { txt: brailleText(bits), svg: brailleSvg(bits, { light: ink }) };
+  };
+  const def = braille();
+  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille };
 }

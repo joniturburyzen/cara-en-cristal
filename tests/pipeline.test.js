@@ -38,3 +38,13 @@ test('fitSize(8064, 6048) → lado mayor 1600, proporción conservada', () => {
 });
 
 test('fitSize no amplía fotos pequeñas', () => assert.deepEqual(fitSize(640, 480), { w: 640, h: 480 }));
+
+test('result.braille(opts) regenera el braille con otro ancho y fondo sin repetir todo', () => {
+  const r = runPipeline(syntheticFace());
+  const b = r.braille({ cols: 30, ink: true });
+  assert.ok(b.txt.split('\n').every(l => [...l].length <= 30));
+  assert.notEqual(b.txt, r.brailleTxt);
+  assert.ok(b.svg.includes('#0d1620'));
+  const same = r.braille({ cols: 60, ink: false });
+  assert.equal(same.txt, r.brailleTxt);
+});

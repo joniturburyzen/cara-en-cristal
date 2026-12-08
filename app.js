@@ -1,4 +1,5 @@
 import { runPipeline, NoFaceError } from './src/core/pipeline.js';
+import { colsForWidth } from './src/core/braille.js';
 import { crystalSvg } from './src/core/svg.js';
 import { mulberry32 } from './src/core/rng.js';
 import { loadPhoto } from './src/web/image.js';
@@ -13,6 +14,38 @@ class ModelsError extends Error {}
 const $ = s => document.querySelector(s);
 const viewCristal = $('#view-cristal'), viewBraille = $('#view-braille'), status = $('#status');
 let result = null;
+let ancho = 'movil', fondo = 'oscuro', braille = null;
+
+/** Caracteres braille que caben en un chat con el móvil en vertical, medidos con la letra de este dispositivo. */
+function mobileCols() {
+  const probe = document.createElement('span');
+  probe.className = 'bubble';
+  probe.style.cssText = 'position:absolute;visibility:hidden;padding:0;white-space:pre';
+  probe.textContent = '\u28ff'.repeat(20);
+  document.body.appendChild(probe);
+  const charW = probe.getBoundingClientRect().width / 20 || 10;
+  probe.remove();
+  const chatW = Math.min(screen.width, screen.height) * 0.72; // ancho útil de una burbuja de chat
+  return colsForWidth(chatW - 20, charW, 20, 40);
+}
+const COLS = { nota: 60, grande: 90 };
+
+function updateBraille() {
+  if (!result) return;
+  const cols = ancho === 'movil' ? mobileCols() : COLS[ancho];
+  braille = result.braille({ cols, ink: fondo === 'claro' });
+  const pre = $('#braille-text');
+  pre.textContent = braille.txt;
+  pre.dataset.fondo = fondo;
+  const help = {
+    movil: `${cols} caracteres de ancho, calculado para tu pantalla: debería caber en un chat con el móvil en vertical.`,
+    nota: '60 caracteres de ancho: para notas o el móvil en horizontal.',
+    grande: '90 caracteres de ancho: para el ordenador o una tablet.',
+  }[ancho];
+  $('#braille-help').textContent = `${help} ${fondo === 'claro' ? 'Para chats o apps con fondo blanco.' : 'Para chats o apps en modo oscuro.'}`;
+  for (const b of document.querySelectorAll('[data-ancho]')) b.setAttribute('aria-checked', String(b.dataset.ancho === ancho));
+  for (const b of document.querySelectorAll('[data-fondo]')) b.setAttribute('aria-checked', String(b.dataset.fondo === fondo));
+}
 
 const setState = s => { document.body.dataset.state = s; };
 const say = t => { status.textContent = t; };
@@ -21,7 +54,7 @@ if (document.body.dataset.state === 'blocked') throw new Error('abierta como arc
 
 // Portada: el cristal vacío, con las proporciones de un busto, esperando una cara.
 const EMPTY = crystalSvg({ xs: [], ys: [], zs: [] }, { rng: mulberry32(7), extent: { w: 300, h: 420 }, title: 'Cristal vacío' });
-const showEmpty = () => { viewCristal.classList.remove('grabando'); viewCristal.innerHTML = EMPTY; viewBraille.innerHTML = ''; };
+const showEmpty = () => { viewCristal.classList.remove('grabando'); viewCristal.innerHTML = EMPTY; $('#braille-text').textContent = ''; braille = null; };
 showEmpty();
 
 async function process(file) {
@@ -44,7 +77,7 @@ async function process(file) {
     if (!landmarks) throw new NoFaceError();
     result = runPipeline({ rgba: photo.rgba, w: photo.w, h: photo.h, personMask, landmarks });
     viewCristal.innerHTML = result.crystalSvg;
-    viewBraille.innerHTML = result.brailleSvg;
+    updateBraille();
     viewCristal.classList.remove('grabando');
     void viewCristal.offsetWidth;
     viewCristal.classList.add('grabando');
@@ -67,13 +100,14 @@ function showTab(name) {
     $(`#tab-${t}`).setAttribute('aria-selected', String(on));
     $(`#view-${t}`).hidden = !on;
   }
+  $('#braille-opts').hidden = name !== 'braille';
 }
 
 async function fileBlob(name) {
   if (name === 'cara-cristal.svg') return new Blob([result.crystalSvg], { type: 'image/svg+xml' });
   if (name === 'cara-cristal.png') return svgToPng(result.crystalSvg, 2);
-  if (name === 'cara-braille.txt') return new Blob([result.brailleTxt + '\n'], { type: 'text/plain;charset=utf-8' });
-  if (name === 'cara-braille.svg') return new Blob([result.brailleSvg], { type: 'image/svg+xml' });
+  if (name === 'cara-braille.txt') return new Blob([braille.txt + '\n'], { type: 'text/plain;charset=utf-8' });
+  if (name === 'cara-braille.svg') return new Blob([braille.svg], { type: 'image/svg+xml' });
 }
 
 $('#in-camera').addEventListener('change', e => process(e.target.files[0]));
@@ -91,6 +125,27 @@ for (const b of document.querySelectorAll('[data-file]')) {
     }
   });
 }
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
+}
+$('#copy-braille').addEventListener('click', async () => {
+  if (!braille) return;
+  const ok = await copyText(braille.txt);
+  $('#action-msg').textContent = ok
+    ? 'Copiado. Pégalo en el chat tal cual, sin tocar los huecos de la izquierda.'
+    : 'No he podido copiar. Usa "Braille en texto (.txt)" y cópialo desde el archivo.';
+});
+for (const b of document.querySelectorAll('[data-ancho]')) b.addEventListener('click', () => { ancho = b.dataset.ancho; updateBraille(); });
+for (const b of document.querySelectorAll('[data-fondo]')) b.addEventListener('click', () => { fondo = b.dataset.fondo; updateBraille(); });
+
 const restart = () => { $('#action-msg').textContent = ''; result = null; showEmpty(); showTab('cristal'); setState('idle'); };
 $('#again').addEventListener('click', restart);
 $('#retry').addEventListener('click', restart);

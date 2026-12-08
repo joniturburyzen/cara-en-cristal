@@ -19,7 +19,9 @@
 <main>
   <figure class="stage" aria-live="polite">
     <div class="view" id="view-cristal"></div>
-    <div class="view" id="view-braille" hidden></div>
+    <div class="view" id="view-braille" hidden>
+      <div class="chat"><pre class="bubble" id="braille-text"></pre></div>
+    </div>
     <figcaption id="status" class="status"></figcaption>
   </figure>
 
@@ -41,6 +43,25 @@
       <button role="tab" id="tab-cristal" aria-selected="true" aria-controls="view-cristal">Cristal</button>
       <button role="tab" id="tab-braille" aria-selected="false" aria-controls="view-braille">Braille</button>
     </div>
+    <div class="braille-opts" id="braille-opts" hidden>
+      <div class="opt">
+        <span class="opt-label">Ancho</span>
+        <div class="seg" role="radiogroup" aria-label="Ancho del braille">
+          <button role="radio" data-ancho="movil" aria-checked="true">Móvil</button>
+          <button role="radio" data-ancho="nota" aria-checked="false">Nota</button>
+          <button role="radio" data-ancho="grande" aria-checked="false">Pantalla grande</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt-label">Fondo</span>
+        <div class="seg" role="radiogroup" aria-label="Fondo donde lo vas a pegar">
+          <button role="radio" data-fondo="oscuro" aria-checked="true">Oscuro</button>
+          <button role="radio" data-fondo="claro" aria-checked="false">Claro</button>
+        </div>
+      </div>
+      <p class="opt-help" id="braille-help"></p>
+    </div>
+
     <h2>Tus archivos</h2>
     <div class="files">
       <button class="file" data-file="cara-cristal.svg">
@@ -50,6 +71,10 @@
       <button class="file" data-file="cara-cristal.png">
         <span class="file-name">Cristal como imagen (.png)</span>
         <span class="file-note">Para guardar en Fotos o subir a redes</span>
+      </button>
+      <button class="file" id="copy-braille">
+        <span class="file-name">Copiar braille</span>
+        <span class="file-note">Para pegarlo directamente en un chat</span>
       </button>
       <button class="file" data-file="cara-braille.txt">
         <span class="file-name">Braille en texto (.txt)</span>
