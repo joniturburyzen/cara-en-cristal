@@ -1,6 +1,6 @@
 // Service worker: guarda la app, el motor de MediaPipe y los modelos para que funcione sin conexión.
 // Al cambiar cualquier archivo, sube la versión de CACHE.
-const CACHE = 'cara-en-cristal-v11';
+const CACHE = 'cara-en-cristal-v12';
 const APP_FILES = [
   "./",
   "./index.html",
