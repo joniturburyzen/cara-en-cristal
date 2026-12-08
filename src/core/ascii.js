@@ -1,46 +1,40 @@
-import { makeGrid, resizeBox } from './grid.js';
+import { resizeBox } from './grid.js';
 import { enhance } from './tone.js';
-import { atkinson } from './dither.js';
 
-// 10 niveles: índice 0 (vacío) a 9 (sólido). K=3 → densidades 0..9, coincide exacto.
-const CHARS = " .:+*#░▒▓█";
+// 7 niveles con formas claramente distintas entre sí.
+// Fondo oscuro: cara brillante → char denso. Fondo claro: sombras → char denso.
+const CHARS = " .:+*#@";
 
 /**
- * ASCII art de densidad. Aplica dithering Atkinson a K× resolución y cuenta
- * los píxeles encendidos en cada celda K×K para elegir el carácter.
- * Mismo pipeline de tono/máscara que brailleBits para coherencia visual.
+ * ASCII art de densidad: promediado bilineal al tamaño del grid de caracteres,
+ * luego cada píxel de ese grid → un carácter según su tono.
+ * No usa dithering: a 20 columnas el dithering propaga error entre celdas
+ * y el resultado es más caótico que el promedio directo.
  */
 export function asciiText(tone, mask, { cols = 60, light = false, gamma = 1.4, unsharp = 2.0, sigma = 8 } = {}) {
   const src = unsharp ? enhance(tone, unsharp, sigma) : tone;
   const { w, h } = tone;
 
-  const t = makeGrid(w, h);
-  for (let i = 0; i < t.data.length; i++) {
-    const m = Math.min(1, Math.max(0, mask.data[i]));
-    const v = light ? Math.pow(1 - src.data[i], 0.9) : Math.pow(src.data[i], gamma);
-    t.data[i] = v * m;
-  }
-
-  const K = 3; // K×K = 9 bits por celda → densidades 1..9 → CHARS[1..9]
   const rows = Math.max(1, Math.round(h * cols / (w * 2.0)));
-  const pw = cols * K;
-  const ph = rows * K;
-  const bits = atkinson(resizeBox(t, pw, ph));
+  const tSmall = resizeBox(src, cols, rows);
+  const mSmall = resizeBox(mask, cols, rows);
 
+  const n = CHARS.length;
   const lines = [];
+
   for (let r = 0; r < rows; r++) {
     let line = '';
     let trailing = 0;
     for (let c = 0; c < cols; c++) {
-      let density = 0;
-      for (let dy = 0; dy < K; dy++)
-        for (let dx = 0; dx < K; dx++)
-          density += bits[(r * K + dy) * pw + c * K + dx];
-      if (density === 0) {
+      const i = r * cols + c;
+      const avgM = Math.min(1, Math.max(0, mSmall.data[i]));
+      if (avgM < 0.35) {
         trailing++;
       } else {
         if (trailing) { line += ' '.repeat(trailing); trailing = 0; }
-        line += CHARS[Math.min(CHARS.length - 1, density)];
+        const t = Math.min(1, Math.max(0, tSmall.data[i]));
+        const v = light ? Math.pow(1 - t, 0.9) : Math.pow(t, gamma);
+        line += CHARS[Math.min(n - 1, Math.floor(v * n))];
       }
     }
     lines.push(line);
