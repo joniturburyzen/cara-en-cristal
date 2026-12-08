@@ -5,11 +5,11 @@ import { enhance } from './tone.js';
 // No mezclar con caracteres ASCII — esos tienen formas distintas y crean ruido visual.
 const CHARS = "░▒▓█";
 
-export function asciiText(tone, mask, { cols = 60, light = false, gamma = 1.0, unsharp = 2.0, sigma = 8 } = {}) {
+export function asciiText(tone, mask, { cols = 60, light = false, gamma = 1.0, aspect = 2.0, unsharp = 2.0, sigma = 8 } = {}) {
   const src = unsharp ? enhance(tone, unsharp, sigma) : tone;
   const { w, h } = tone;
 
-  const rows = Math.max(1, Math.round(h * cols / (w * 2.0)));
+  const rows = Math.max(1, Math.round(h * cols / (w * aspect)));
   const tSmall = resizeBox(src, cols, rows);
   const mSmall = resizeBox(mask, cols, rows);
 
