@@ -62,6 +62,6 @@ export function runPipeline({ rgba, w, h, personMask, landmarks }, opts = {}) {
     return { txt: brailleText(bits), svg: brailleSvg(bits, { light: ink }) };
   };
   const def = braille();
-  const ascii = ({ cols = brailleCols, light = false, aspect = 2.0 } = {}) => ({ txt: asciiText(tone, mask, { cols, light, aspect }) });
+  const ascii = ({ cols = brailleCols, light = false, aspect = 2.17 } = {}) => ({ txt: asciiText(tone, mask, { cols, light, aspect }) });
   return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii };
 }
