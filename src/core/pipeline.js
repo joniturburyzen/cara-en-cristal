@@ -103,5 +103,5 @@ export function runPipelineAny({ rgba, w, h }, opts = {}) {
   };
   const def = braille();
   const ascii = ({ cols = brailleCols, light = false, aspect = 2.17 } = {}) => ({ txt: asciiText(tone, mask, { cols, light, aspect }) });
-  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii };
+  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii, noFace: true };
 }

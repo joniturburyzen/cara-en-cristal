@@ -102,8 +102,10 @@ async function process(file) {
       result = runPipelineAny({ rgba: photo.rgba, w: photo.w, h: photo.h });
     }
     viewCristal.innerHTML = result.crystalSvg;
-    updateBraille();
-    updateAscii();
+    // Tabs de braille/ASCII solo con cara detectada
+    $('#tab-braille').hidden = !!result.noFace;
+    $('#tab-ascii').hidden = !!result.noFace;
+    if (!result.noFace) { updateBraille(); updateAscii(); }
     viewCristal.classList.remove('grabando');
     void viewCristal.offsetWidth;
     viewCristal.classList.add('grabando');
