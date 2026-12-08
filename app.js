@@ -1,4 +1,4 @@
-import { runPipeline, NoFaceError } from './src/core/pipeline.js';
+import { runPipeline, runPipelineAny, NoFaceError } from './src/core/pipeline.js';
 import { colsForWidth } from './src/core/braille.js';
 import { crystalSvg } from './src/core/svg.js';
 import { mulberry32 } from './src/core/rng.js';
@@ -92,9 +92,15 @@ async function process(file) {
     const landmarks = mp.faceLandmarks(photo.canvas);
     const personMask = landmarks ? mp.personMask(photo.canvas, photo.w, photo.h) : null;
     say('Grabando el cristal…');
-    await new Promise(r => setTimeout(r, 30)); // deja pintar el mensaje antes del cálculo
-    if (!landmarks) throw new NoFaceError();
-    result = runPipeline({ rgba: photo.rgba, w: photo.w, h: photo.h, personMask, landmarks });
+    await new Promise(r => setTimeout(r, 30));
+    try {
+      if (!landmarks) throw new NoFaceError();
+      result = runPipeline({ rgba: photo.rgba, w: photo.w, h: photo.h, personMask, landmarks });
+    } catch (e) {
+      if (!(e instanceof NoFaceError)) throw e;
+      // Sin cara: procesar la imagen entera como cristal genérico
+      result = runPipelineAny({ rgba: photo.rgba, w: photo.w, h: photo.h });
+    }
     viewCristal.innerHTML = result.crystalSvg;
     updateBraille();
     updateAscii();
@@ -104,7 +110,7 @@ async function process(file) {
     setState('result');
   } catch (e) {
     console.error(e);
-    $('#error-text').textContent = e instanceof NoFaceError ? NO_FACE : e instanceof ModelsError ? NO_MODELS : FAILED;
+    $('#error-text').textContent = e instanceof ModelsError ? NO_MODELS : FAILED;
     result = null;
     showEmpty();
     setState('error');

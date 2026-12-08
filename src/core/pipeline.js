@@ -65,3 +65,43 @@ export function runPipeline({ rgba, w, h, personMask, landmarks }, opts = {}) {
   const ascii = ({ cols = brailleCols, light = false, aspect = 2.17 } = {}) => ({ txt: asciiText(tone, mask, { cols, light, aspect }) });
   return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii };
 }
+
+/**
+ * Fallback para cualquier imagen sin cara detectable.
+ * Máscara = todo 1s, sin relieve de cara, SVG plano.
+ */
+export function runPipelineAny({ rgba, w, h }, opts = {}) {
+  const { seed = 7, workH = 420, spacing = 1.6, relief = 0.1, brailleCols = 60, ...svgOpts } = opts;
+
+  const s = Math.min(1, workH / h);
+  const ww = Math.max(1, Math.round(w * s));
+  const wh = Math.max(1, Math.round(h * s));
+  const grayFull = toGray(rgba, w, h);
+  const gray = s < 1 ? resizeBox(grayFull, ww, wh) : resizeBilinear(grayFull, ww, wh);
+
+  // Máscara = todo 1s: procesa toda la imagen sin recorte de persona
+  const mask = { data: new Float32Array(ww * wh).fill(1), w: ww, h: wh };
+  const tone = prepareTone(gray, mask);
+  const depth = domeFromMask(mask);
+
+  let svg, sp = spacing;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const rng = mulberry32(seed);
+    const { xs, ys } = stipple(tone, mask, { spacing: sp, rng });
+    const zs = new Float32Array(xs.length);
+    for (let i = 0; i < xs.length; i++) {
+      const x = Math.min(ww - 1, Math.max(0, Math.floor(xs[i]))), y = Math.min(wh - 1, Math.max(0, Math.floor(ys[i])));
+      zs[i] = (depth.data[y * ww + x] - 0.55) * relief * ww;
+    }
+    svg = crystalSvg({ xs, ys, zs }, { reliefPx: relief * ww, rng, ...svgOpts });
+    if (svg.length <= MAX_SVG) break;
+    sp *= 1.15;
+  }
+  const braille = ({ cols = brailleCols, ink = false } = {}) => {
+    const bits = brailleBits(tone, mask, { cols, ink });
+    return { txt: brailleText(bits), svg: brailleSvg(bits, { light: ink }) };
+  };
+  const def = braille();
+  const ascii = ({ cols = brailleCols, light = false, aspect = 2.17 } = {}) => ({ txt: asciiText(tone, mask, { cols, light, aspect }) });
+  return { crystalSvg: svg, brailleTxt: def.txt, brailleSvg: def.svg, braille, ascii };
+}
