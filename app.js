@@ -31,10 +31,11 @@ function mobileCols() {
   return colsForWidth(chatW - 28, charW, 20, 40);
 }
 const COLS = { nota: 60, grande: 90 };
+const COLS_ASCII = { nota: 42, grande: 90 };
 
 function updateAscii() {
   if (!result) return;
-  const cols = anchoAscii === 'movil' ? mobileCols() : COLS[anchoAscii];
+  const cols = anchoAscii === 'movil' ? mobileCols() : COLS_ASCII[anchoAscii];
   ascii = result.ascii({ cols, light: fondoAscii === 'claro' });
   const pre = $('#ascii-text');
   pre.textContent = ascii.txt;
