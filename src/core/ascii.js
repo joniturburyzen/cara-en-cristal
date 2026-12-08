@@ -1,45 +1,46 @@
+import { makeGrid, resizeBox } from './grid.js';
 import { enhance } from './tone.js';
+import { atkinson } from './dither.js';
 
-// Caracteres ordenados de menos a más denso visualmente.
-// Fondo oscuro: cara brillante → char denso. Fondo claro: sombras → char denso.
-const CHARS = ".,;+*#@█";
+// 10 niveles: índice 0 (vacío) a 9 (sólido). K=3 → densidades 0..9, coincide exacto.
+const CHARS = " .:+*#░▒▓█";
 
-/** ASCII art de densidad: cada carácter representa el tono medio de su celda en la imagen. */
+/**
+ * ASCII art de densidad. Aplica dithering Atkinson a K× resolución y cuenta
+ * los píxeles encendidos en cada celda K×K para elegir el carácter.
+ * Mismo pipeline de tono/máscara que brailleBits para coherencia visual.
+ */
 export function asciiText(tone, mask, { cols = 60, light = false, gamma = 1.4, unsharp = 2.0, sigma = 8 } = {}) {
   const src = unsharp ? enhance(tone, unsharp, sigma) : tone;
-  const n = CHARS.length;
   const { w, h } = tone;
-  const cellW = w / cols;
-  const cellH = cellW * 2.1; // proporción altura:ancho típica de fuente monoespaciada
-  const rows = Math.max(1, Math.round(h / cellH));
+
+  const t = makeGrid(w, h);
+  for (let i = 0; i < t.data.length; i++) {
+    const m = Math.min(1, Math.max(0, mask.data[i]));
+    const v = light ? Math.pow(1 - src.data[i], 0.9) : Math.pow(src.data[i], gamma);
+    t.data[i] = v * m;
+  }
+
+  const K = 3; // K×K = 9 bits por celda → densidades 1..9 → CHARS[1..9]
+  const rows = Math.max(1, Math.round(h * cols / (w * 2.0)));
+  const pw = cols * K;
+  const ph = rows * K;
+  const bits = atkinson(resizeBox(t, pw, ph));
 
   const lines = [];
   for (let r = 0; r < rows; r++) {
-    const y0 = Math.round(r * cellH);
-    const y1 = Math.min(h, Math.round((r + 1) * cellH));
     let line = '';
     let trailing = 0;
-
     for (let c = 0; c < cols; c++) {
-      const x0 = Math.round(c * cellW);
-      const x1 = Math.min(w, Math.round((c + 1) * cellW));
-      let sumT = 0, sumM = 0, count = 0;
-      for (let y = y0; y < y1; y++) {
-        for (let x = x0; x < x1; x++) {
-          const i = y * w + x;
-          sumT += src.data[i];
-          sumM += mask.data[i];
-          count++;
-        }
-      }
-      const avgM = count ? Math.min(1, Math.max(0, sumM / count)) : 0;
-      if (avgM < 0.25) {
+      let density = 0;
+      for (let dy = 0; dy < K; dy++)
+        for (let dx = 0; dx < K; dx++)
+          density += bits[(r * K + dy) * pw + c * K + dx];
+      if (density === 0) {
         trailing++;
       } else {
         if (trailing) { line += ' '.repeat(trailing); trailing = 0; }
-        const avgT = count ? sumT / count : 0;
-        const v = light ? Math.pow(1 - avgT, 0.9) : Math.pow(avgT, gamma);
-        line += CHARS[Math.min(n - 1, Math.floor(v * avgM * n))];
+        line += CHARS[Math.min(CHARS.length - 1, density)];
       }
     }
     lines.push(line);

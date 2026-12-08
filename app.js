@@ -40,8 +40,8 @@ function updateAscii() {
   pre.dataset.fondo = fondoAscii;
   const help = {
     movil: `${cols} caracteres de ancho, calculado para tu pantalla.`,
-    nota: '40 caracteres de ancho: para notas o el móvil en horizontal.',
-    grande: '80 caracteres de ancho: para el ordenador o una tablet.',
+    nota: `${cols} caracteres de ancho: para notas o el móvil en horizontal.`,
+    grande: `${cols} caracteres de ancho: para el ordenador o una tablet.`,
   }[anchoAscii];
   $('#ascii-help').textContent = `${help} ${fondoAscii === 'claro' ? 'Para chats con fondo blanco.' : 'Para chats en modo oscuro.'}`;
   for (const b of document.querySelectorAll('[data-ascii-ancho]')) b.setAttribute('aria-checked', String(b.dataset.asciiAncho === anchoAscii));
