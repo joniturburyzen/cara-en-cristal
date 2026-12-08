@@ -22,8 +22,7 @@ function mobileColsAscii() {
   const probe = document.createElement('span');
   probe.className = 'bubble';
   probe.style.cssText = 'position:absolute;visibility:hidden;padding:0;white-space:pre';
-  probe.textContent = '█'.repeat(20) + '
-' + '█'.repeat(20);
+  probe.textContent = '\u2588'.repeat(20) + '\n' + '\u2588'.repeat(20);
   document.body.appendChild(probe);
   const r = probe.getBoundingClientRect();
   probe.remove();
