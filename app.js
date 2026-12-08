@@ -25,8 +25,8 @@ function mobileCols() {
   document.body.appendChild(probe);
   const charW = probe.getBoundingClientRect().width / 20 || 10;
   probe.remove();
-  const chatW = Math.min(screen.width, screen.height) * 0.72; // ancho útil de una burbuja de chat
-  return colsForWidth(chatW - 20, charW, 20, 40);
+  const chatW = Math.min(screen.width, screen.height) * 0.65; // ancho útil de una burbuja de chat (estimación conservadora)
+  return colsForWidth(chatW - 28, charW, 20, 40);
 }
 const COLS = { nota: 60, grande: 90 };
 
